@@ -25,6 +25,7 @@
 !/semantic-overlay/media/README.md
 !/semantic-overlay/DISTRIBUTION.md
 !/semantic-overlay/IMPROVEMENT_PLAN.md
+!/semantic-overlay/PERSONALIZATION_PLAN.md
 !/semantic-overlay/RELEASE_NOTES.md
 !/semantic-overlay/使用说明.md
 !/semantic-overlay/OUTLOOK_SETUP.md
@@ -47,6 +48,7 @@
 !/semantic-overlay/tests/run_offline.py
 !/semantic-overlay/tests/local_model_fixture.py
 !/semantic-overlay/tests/local_whisper_benchmark.py
+!/semantic-overlay/tests/personalization_cases.json
 !/semantic-overlay/tests/*.cjs
 !/semantic-overlay/vendor/
 /semantic-overlay/vendor/*

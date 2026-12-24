@@ -23,6 +23,7 @@ namespace SemanticOverlay.NativeHost
         private const int HotkeyHighlight = 1;
         private const int HotkeyClear = 2;
         private const int HotkeyLookup = 3;
+        private const int HotkeyDesktop = 4;
         private const uint ModAlt = 0x0001;
         private const uint ModControl = 0x0002;
         private const uint ModNoRepeat = 0x4000;
@@ -239,6 +240,9 @@ namespace SemanticOverlay.NativeHost
             bool dRegistered = NativeMethods.RegisterHotKey(
                 dispatcher.Handle, HotkeyLookup, ModControl | ModAlt | ModNoRepeat, 0x44);
             services.Log("Ctrl+Alt+D registration: " + (dRegistered ? "ok" : "failed"));
+            bool desktopRegistered = NativeMethods.RegisterHotKey(
+                dispatcher.Handle, HotkeyDesktop, ModControl | ModAlt | ModNoRepeat, 0x54);
+            services.Log("Ctrl+Alt+T registration: " + (desktopRegistered ? "ok" : "failed"));
 
             tray = new NotifyIcon();
             InitializeTrayMenu();
@@ -263,6 +267,8 @@ namespace SemanticOverlay.NativeHost
                 NativeMethods.WhMouseLl, mouseHookDelegate, IntPtr.Zero, 0);
 
             RefreshModelStatus();
+            if (!desktopRegistered)
+                ShowNotice("Ctrl+Alt+T 已被占用，请从托盘选择屏幕框选。", ToolTipIcon.Warning);
             if (!kRegistered)
                 ShowNotice("Ctrl+Alt+K 已被其他程序占用，请先关闭冲突程序。", ToolTipIcon.Error);
             if (!dRegistered)
@@ -271,7 +277,8 @@ namespace SemanticOverlay.NativeHost
 
         private void OnHotkey(int id)
         {
-            if (id == HotkeyHighlight)
+            if (id == HotkeyDesktop) OpenDesktopReader(false);
+            else if (id == HotkeyHighlight)
             {
                 if (services.WorkMode == "caption" && services.ExperimentalFeaturesEnabled)
                 {
@@ -667,6 +674,8 @@ namespace SemanticOverlay.NativeHost
             NativeMethods.UnregisterHotKey(dispatcher.Handle, HotkeyHighlight);
             NativeMethods.UnregisterHotKey(dispatcher.Handle, HotkeyClear);
             NativeMethods.UnregisterHotKey(dispatcher.Handle, HotkeyLookup);
+            NativeMethods.UnregisterHotKey(dispatcher.Handle, HotkeyDesktop);
+            if (desktopReader != null) desktopReader.Dispose();
             if (manualLookup != null) manualLookup.Dispose();
             selectionGeneration++;
             selectionAction.Dispose();

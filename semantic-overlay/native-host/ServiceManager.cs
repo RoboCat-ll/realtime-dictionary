@@ -192,6 +192,8 @@ namespace SemanticOverlay.NativeHost
             familiarity = new TermFamiliarityStore(
                 DisableFamiliarityPersistenceForDiagnostics ? null : FamiliarityPath());
             usageMetrics = DisableUsageMetricsForDiagnostics ? null : new UsageMetricsStore();
+            if (usageMetrics != null) Log("Anonymous usage storage receipt: " + usageMetrics.GetStorageReceipt());
+            InitializeTermPreferences();
             BeginAnalysisContext();
             Task.Factory.StartNew(delegate
             {
@@ -209,19 +211,34 @@ namespace SemanticOverlay.NativeHost
 
         public void BeginAnalysisContext()
         {
-            familiarity.EndSession(AutoLearnFamiliarTerms);
+            familiarity.EndSession(AutoLearnFamiliarTerms && (TermPreferences == null || !TermPreferences.Enabled));
             AnalysisContextId = Guid.NewGuid().ToString("N");
             familiarity.BeginSession();
         }
 
         public void EndAnalysisContext()
         {
-            familiarity.EndSession(AutoLearnFamiliarTerms);
+            familiarity.EndSession(AutoLearnFamiliarTerms && (TermPreferences == null || !TermPreferences.Enabled));
         }
 
         public void UpdateVisibleTerms(IEnumerable<string> terms)
         {
             familiarity.UpdateVisibleTerms(terms);
+        }
+
+        internal TermQueryOperation BeginTermQuery(string term, string entry, bool sourceVerified,
+            Action<TermQueryEvent> observer=null)
+        {
+            return new TermQueryOperation(entry,sourceVerified,delegate(TermQueryEvent item) {
+                if (usageMetrics != null)
+                {
+                    string serialized;
+                    bool saved = usageMetrics.RecordTermQuery(item, out serialized);
+                    Log("Anonymous term event (" + (saved ? "journal" : "session-only") + "): " + serialized);
+                }
+                if(item.EvidenceEligible) familiarity.NoteClicked(term);
+                if(observer!=null)observer(item);
+            });
         }
 
         public void NoteTermClicked(string term)
@@ -268,7 +285,7 @@ namespace SemanticOverlay.NativeHost
 
         public bool ShouldSuppressTerm(string term)
         {
-            return AutoLearnFamiliarTerms && familiarity.ShouldSuppress(term);
+            return (TermPreferences == null || !TermPreferences.Enabled) && AutoLearnFamiliarTerms && familiarity.ShouldSuppress(term);
         }
 
         private void SavePreference(string key, string value)
@@ -717,6 +734,7 @@ namespace SemanticOverlay.NativeHost
             payload["text"] = text;
             payload["allow_ocr_correction"] = allowOcrCorrection ? "true" : "false";
             payload["refresh"] = refresh ? "true" : "false";
+            payload["candidate_limit"] = TermPreferences != null && TermPreferences.Enabled ? "10" : "5";
             SelectionAnalysisResponse result = PostJson<SelectionAnalysisResponse>(
                 "http://127.0.0.1:8877/selection/analyze", payload, 22000);
             if (result != null && result.actions != null)

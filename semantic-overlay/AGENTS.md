@@ -69,6 +69,13 @@
 
 ## Product Contract
 
+- Ctrl+Alt+T opens an application-independent review of the current text
+  selection. Only an explicit region action opens the local OCR preview.
+  The tray can start region selection directly. Only an explicit translation
+  or explanation sends reviewed text (1–1000 characters). Never send pixels,
+  silently substitute clipboard contents, or attach adjacent context.
+  Keep Ctrl+Alt+K chat/caption routing and Ctrl+Alt+D lookup intact.
+
 - Contextual understanding refinement (2026-10-08): sentence explanations
   translate essential jargon into concrete meaning while preserving speaker,
   recipient, negation and conditions; do not invent instructions for the reader.
@@ -947,3 +954,66 @@ uses the most recently compiled executable and does not build newer sources.
   `CAPTION_TEST_STRESS=1`; use them to keep one caption session active while the
   target repeatedly moves and resizes. Record the physical monitor count and DPI
   separately—one monitor cannot count as multi-monitor acceptance.
+
+
+## Personalization P0 implementation contract (2026-10-10)
+
+- Follow PERSONALIZATION_PLAN.md stages. P0 instruments only core lookup intent,
+  result and cancellation; no new concept-history persistence or enabled learning.
+- Add native-host/TermQueryOperation.cs for bounded in-memory operation identity.
+  A retry reuses its operation ID; every attempt completes once, obsolete attempts
+  cannot deliver a success, and at most one successful demand signal is eligible.
+- Anonymous usage events contain operation ID, bounded source/outcome/mode,
+  attempt index and eligibility only. Never concept text, context or answer.
+- Model error/local_fallback/empty/OCR-unconfirmed/obsolete/cancelled/diagnostic
+  events cannot become learning evidence. Diagnostics inject callbacks and results,
+  not live credentials or storage. Existing familiarity may only reset after a
+  trustworthy successful user lookup, not before a request or on failure.
+- Test first physical action in a non-activating native float. Synthetic physical
+  checks remain separate from QQ/WeChat 25+25 P0 gate; P1/P2 stay unimplemented
+  until that gate is met. No silent migration of existing misses to mastery.
+- Keep up to 256 anonymous query events in memory even if the usage journal is
+  inaccessible. On write failure, use the existing bounded native log for the
+  same anonymous event and retain the visible incomplete-statistics notice.
+  Do not decrypt, migrate or modify file permissions to repair user storage.
+- The bounded native log may also contain these anonymous completion events for
+  runtime audit. Deduplicate by operation ID/attempt, never by query text.
+- Revisiting an answer already read in the same message records display success
+  but cannot add another demand signal. A first real lookup served by the service
+  cache may still be eligible. Log the anonymous journal path once at startup;
+  never infer a storage failure merely from a different inspected file.
+- For storage verification, compare handle-resolved physical paths in the actual
+  desktop process and the inspecting process. Packaged Codex may redirect Roaming
+  into MSIX LocalCache even when logical paths and user names match. A bounded
+  read-only storage receipt may contain paths, byte length and the last anonymous
+  operation ID only; never log the raw tail or assume EFS causes the discrepancy.
+  Keep existing user storage unchanged; do not bypass package isolation.
+
+## Personalization P1 contract (2026-10-10)
+
+- New modules: TermPreferenceStore.cs (version1 independent bounded JSON,
+  asynchronous coalesced atomic writes), TermPersonalizer.cs (local decisions),
+  TermPreferenceForms.cs and SelectionPersonalization.cs (small existing UI hooks).
+- Default Off; Session never writes concept data and does not resume next run.
+  Local requires deliberate opt-in with privacy text. Off stops new evidence
+  and preference application; existing saved choices remain until explicit clear.
+- Persist normalized concept text, a normalized-definition fingerprint, bounded
+  choice/demand/time only, not definitions, messages or contacts. Fingerprints
+  are meaning equality guards, NOT anonymous data or semantic understanding.
+  Unknown or different definitions never inherit mastery. No domain transfer.
+- Same-meaning mastered choices suppress automatic annotation, never manual
+  selection. Successful explicit re-query releases mastery with undo; linked
+  clicks are weak signals. Repeated readbacks, errors and stale results do not learn.
+- Explicit feedback supports mastered/wanted/current-message unnecessary/wrong
+  explanation/always-less and undo. Wrong explanation never increases demand.
+  Current-message unnecessary never persists. Capacity1000: evict only implicit
+  expired/old demand; never silently drop explicit choices. Corrupt/locked storage
+  remains untouched and falls back visibly to Session, never overwrites bad data.
+- Rank source-valid candidates locally with current preferences on every render,
+  including cache reuse; no additional models. Candidate budgets follow the
+  opt-in refinement rule below; visible annotations remain at most five.
+  Explicit legacy ignores remain; P1 enabled bypasses old non-click suppression.
+- Diagnostics explicitly inject isolated stores/controllers. They cannot opt in
+  or write real user preferences; actual desktop mode remains Off after validation.
+- P1 query/feedback callbacks and all manual lookup result/error/control-release application must execute on the form UI thread even without an ambient synchronization context. Strict cross-thread injected diagnostics must pass; never suppress these errors.
+- Core candidate refinement: opt-in candidate_limit=10 may retain up to ten exact candidates through parser/local merge/cache; default five and visible five remain. Cache keys include the effective limit. Do not raise request count, deadline or output token ceiling. Stable meaning identities may use explicit local definition aliases only; ambiguous/negated/unknown meanings stay exact, legacy fingerprints remain readable without migration. Update PERSONALIZATION_PLAN.md with measured limits before claiming runtime benefit.

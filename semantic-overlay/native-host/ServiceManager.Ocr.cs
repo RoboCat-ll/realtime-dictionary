@@ -156,6 +156,25 @@ namespace SemanticOverlay.NativeHost
             // Scale only bounded message OCR; conversation scans retain pixel coordinates.
             string path = Capture(new NativeRect { Left = region.Left, Top = region.Top,
                 Right = region.Right, Bottom = region.Bottom }, 1.7f);
+            return ReadTemporaryRegion(path);
+        }
+
+        internal string ReadFrozenRegion(Bitmap crop)
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "RealtimeDictionary");
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, "scan-" + Guid.NewGuid().ToString("N") + ".png");
+            double scale = Math.Min(1.7, 4000.0 / Math.Max(crop.Width, crop.Height));
+            try {
+                using (var enlarged = new Bitmap(crop, Math.Max(1,(int)(crop.Width*scale)),
+                    Math.Max(1,(int)(crop.Height*scale))))
+                    enlarged.Save(path, ImageFormat.Png);
+            } catch { try { File.Delete(path); } catch { } throw; }
+            return ReadTemporaryRegion(path);
+        }
+
+        private string ReadTemporaryRegion(string path)
+        {
             try
             {
                 List<OcrWord> words = ReadWindowsOcrWords(path, true);

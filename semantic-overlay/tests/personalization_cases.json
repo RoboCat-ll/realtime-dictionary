@@ -1,0 +1,1065 @@
+{
+  "scope": "Synthetic boundary/annotation starter set; not measured model quality or personal-user ground truth. User labels unassigned. Holdout is frozen against term-specific patches.",
+  "cases": [
+    {
+      "id": "chemistry-01",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论化学平衡，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "化学平衡",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-02",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论勒夏特列原理，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "勒夏特列原理",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-03",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论平衡常数，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "平衡常数",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-04",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论反应商，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "反应商",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-05",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论活化能，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "活化能",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-06",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论催化剂，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "催化剂",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-07",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论氧化还原，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "氧化还原",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-08",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论电极电势，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "电极电势",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-09",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论缓冲溶液，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "缓冲溶液",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-10",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论溶度积，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "溶度积",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-11",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论酸碱滴定，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "酸碱滴定",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-12",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论配位键，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "配位键",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-13",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论氢键，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "氢键",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-14",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论共价键，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "共价键",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-15",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论电离度，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "电离度",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-16",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论同位素，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "同位素",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-17",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论摩尔浓度，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "摩尔浓度",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-18",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论焓变，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "焓变",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-19",
+      "split": "design",
+      "group": "chemistry",
+      "text": "这段材料讨论熵变，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "熵变",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "chemistry-20",
+      "split": "holdout",
+      "group": "chemistry",
+      "text": "这段材料讨论吉布斯自由能，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "吉布斯自由能",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-01",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论API，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "API",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-02",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论AGI，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "AGI",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-03",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论AIGC，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "AIGC",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-04",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论LLM，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "LLM",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-05",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论RAG，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "RAG",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-06",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论token，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "token",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-07",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论prompt，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "prompt",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-08",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论embedding，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "embedding",
+          "start": 6,
+          "end": 15,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-09",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论微调，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "微调",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-10",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论推理，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "推理",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-11",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论幻觉，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "幻觉",
+          "start": 6,
+          "end": 8,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-12",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论训练集，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "训练集",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-13",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论验证集，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "验证集",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-14",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论过拟合，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "过拟合",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-15",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论欠拟合，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "欠拟合",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-16",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论注意力机制，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "注意力机制",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-17",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论Transformer，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "Transformer",
+          "start": 6,
+          "end": 17,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-18",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论向量检索，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "向量检索",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-19",
+      "split": "design",
+      "group": "ai_basic",
+      "text": "这段材料讨论召回率，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "召回率",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_basic-20",
+      "split": "holdout",
+      "group": "ai_basic",
+      "text": "这段材料讨论精确率，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "精确率",
+          "start": 6,
+          "end": 9,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-01",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论混合专家路由，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "混合专家路由",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-02",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论负载均衡损失，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "负载均衡损失",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-03",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论专家并行，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "专家并行",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-04",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论稀疏激活，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "稀疏激活",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-05",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论KV cache，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "KV cache",
+          "start": 6,
+          "end": 14,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-06",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论分组查询注意力，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "分组查询注意力",
+          "start": 6,
+          "end": 13,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-07",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论旋转位置编码，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "旋转位置编码",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-08",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论梯度检查点，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "梯度检查点",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-09",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论低秩适配，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "低秩适配",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-10",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论直接偏好优化，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "直接偏好优化",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-11",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论近端策略优化，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "近端策略优化",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-12",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论知识蒸馏，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "知识蒸馏",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-13",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论量化感知训练，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "量化感知训练",
+          "start": 6,
+          "end": 12,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-14",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论推测解码，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "推测解码",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-15",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论张量并行，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "张量并行",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-16",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论流水线并行，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "流水线并行",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-17",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论对比学习，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "对比学习",
+          "start": 6,
+          "end": 10,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-18",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论灾难性遗忘，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "灾难性遗忘",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-19",
+      "split": "design",
+      "group": "ai_advanced",
+      "text": "这段材料讨论检索重排序，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "检索重排序",
+          "start": 6,
+          "end": 11,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ai_advanced-20",
+      "split": "holdout",
+      "group": "ai_advanced",
+      "text": "这段材料讨论多头潜在注意力，我需要理解它在这里的含义。",
+      "concepts": [
+        {
+          "text": "多头潜在注意力",
+          "start": 6,
+          "end": 13,
+          "general_need": "explain"
+        }
+      ],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-01",
+      "split": "design",
+      "group": "ordinary",
+      "text": "吃完饭了，今天食堂人好多。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-02",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "你头像换了，在哪拍的？",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-03",
+      "split": "design",
+      "group": "ordinary",
+      "text": "刚才那只猫跳下来了，没事。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-04",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "我这边下雨了，记得带伞。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-05",
+      "split": "design",
+      "group": "ordinary",
+      "text": "周末没安排，打算休息。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-06",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "今天有点累，先睡了。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-07",
+      "split": "design",
+      "group": "ordinary",
+      "text": "这家奶茶还行，少放点糖。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-08",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "你把门口的伞拿进来吧。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-09",
+      "split": "design",
+      "group": "ordinary",
+      "text": "刚看到个笑话，笑了半天。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-10",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "我在楼下，马上上去。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-11",
+      "split": "design",
+      "group": "ordinary",
+      "text": "快递已经拿到了。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-12",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "中午一起去吃饭吗？",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-13",
+      "split": "design",
+      "group": "ordinary",
+      "text": "鞋子还没干，再等一会。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-14",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "手机快没电了。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-15",
+      "split": "design",
+      "group": "ordinary",
+      "text": "昨天的电影挺好看的。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-16",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "今天风有点大。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-17",
+      "split": "design",
+      "group": "ordinary",
+      "text": "刚才没听清，你再说一次。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-18",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "老师已经下课了。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-19",
+      "split": "design",
+      "group": "ordinary",
+      "text": "今晚想吃面条。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    },
+    {
+      "id": "ordinary-20",
+      "split": "holdout",
+      "group": "ordinary",
+      "text": "好，收到，谢谢。",
+      "concepts": [],
+      "user_need": "unlabeled"
+    }
+  ]
+}

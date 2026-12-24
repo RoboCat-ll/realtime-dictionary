@@ -82,7 +82,7 @@ namespace SemanticOverlay.NativeHost
                             item.Text.Contains("浏览器") || item.DropDownItems.OfType<ToolStripMenuItem>()
                                 .Any(child => child.Text.Contains("浏览器"))),
                             "Retired browser capability must have no tray entry");
-                        string[] expected = { "状态：正在启动…", "解释一条消息（Ctrl+Alt+K）",
+                        string[] expected = { "状态：正在启动…", "屏幕框选翻译 / 解释（选字 Ctrl+Alt+T）", "解释一条消息（Ctrl+Alt+K）",
                             "主动查词（选中文字后 Ctrl+Alt+D）…", "连续查词模式", "字幕记录…", "模型设置…",
                             "设置", "实验功能", "使用帮助…", "退出" };
                         Require(menu.Items.OfType<ToolStripMenuItem>().Select(item => item.Text)
@@ -143,7 +143,48 @@ namespace SemanticOverlay.NativeHost
                             menu.Close();
                         }
                     }
-                    Console.WriteLine("tray-navigation-preferences-and-experiment-gating-ok");
+                    int calls = 0;
+                    string explained = null;
+                    using (var review = new DesktopReviewForm(delegate(string input) {
+                        Interlocked.Increment(ref calls);
+                        return new CaptionTranslationResponse { translation = "译文:" + input };
+                    })) {
+                        review.Show();
+                        review.Explain = value => explained = value;
+                        var buttons = review.Controls.OfType<FlowLayoutPanel>().Single().Controls.OfType<Button>();
+                        var translate = buttons.Single(x=>x.Text=="翻译成中文");
+                        var explain = buttons.Single(x=>x.Text=="解释和知识点");
+                        var editor = review.Controls.OfType<TextBox>().Single(x=>x.Dock==DockStyle.Top);
+                        var output = review.Controls.OfType<TextBox>().Single(x=>x.Dock==DockStyle.Fill);
+                        review.Review("",false);
+                        Require(!translate.Enabled && !explain.Enabled && editor.Text=="","missing selection");
+                        review.Review("read bootcamp now",false);
+                        review.Activate(); editor.Focus(); editor.Select(5,8);
+                        Application.DoEvents();
+                        IntPtr handle = review.Handle;
+                        Point point = editor.PointToScreen(new Point(15,10));
+                        IntPtr control = editor.Handle;
+                        Require(DesktopSelection.Read(IntPtr.Zero,point)=="","invalid foreground");
+                        Require(DesktopSelection.Read(control,point)=="","non-foreground child accepted");
+                        var read = System.Threading.Tasks.Task.Run(() => DesktopSelection.ReadCore(handle,point,control));
+                        for(int i=0;i<150 && !read.IsCompleted;i++){Application.DoEvents();Thread.Sleep(10);}
+                        Require(read.IsCompleted && read.Result=="bootcamp","selection extraction failed, foreground="+
+                            (NativeMethods.GetForegroundWindow()==handle));
+                        review.Review(new string('A',1001),false);
+                        Require(!translate.Enabled && !explain.Enabled && editor.Text=="","oversize selection");
+                        review.Review("initial",true);
+                        Require(calls==0 && explained==null && editor.Text=="initial","unexpected automatic submission");
+                        translate.PerformClick();
+                        editor.Text="edited";
+                        for(int i=0;i<100 && !translate.Enabled;i++){Application.DoEvents();Thread.Sleep(10);}
+                        Require(calls==1 && output.Text=="","stale translation");
+                        translate.PerformClick();
+                        for(int i=0;i<100 && !translate.Enabled;i++){Application.DoEvents();Thread.Sleep(10);}
+                        Require(calls==2 && output.Text=="译文:edited","translation mismatch calls="+calls+" enabled="+translate.Enabled+" output="+output.Text);
+                        explain.PerformClick();
+                        Require(explained=="edited","reviewed explanation mismatch");
+                    }
+                    Console.WriteLine("tray-navigation-and-desktop-review-ok");
                     return 0;
                 }
                 catch (Exception error)

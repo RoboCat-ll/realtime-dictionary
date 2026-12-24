@@ -150,7 +150,8 @@ namespace SemanticOverlay.NativeHost
 
         public void Dispose()
         {
-            familiarity.EndSession(AutoLearnFamiliarTerms);
+            familiarity.EndSession(AutoLearnFamiliarTerms && (TermPreferences == null || !TermPreferences.Enabled));
+            if (TermPreferences != null) TermPreferences.Store.Dispose();
             lock (windowsOcrLock)
                 StopWindowsOcrWorker();
             foreach (Process process in ownedProcesses)

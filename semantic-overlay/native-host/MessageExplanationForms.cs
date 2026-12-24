@@ -159,6 +159,10 @@ namespace SemanticOverlay.NativeHost
         private int generation;
         internal MessageOperation Operation;
         private int termGeneration;
+        private TermQueryOperation termQuery;
+        private int termAttempt;
+        internal Action<TermQueryEvent> QueryEventObserver;
+
         private int openRevision;
         private bool settingText;
         private bool sourceEditorVisible;
@@ -180,9 +184,12 @@ namespace SemanticOverlay.NativeHost
         internal SelectionAnalysisForm(ServiceManager service,
             Action<HighlightItem, Form> reminderEditor,
             Func<string, string, string, LookupResponse> termLookup = null,
-            Func<string, bool, bool, SelectionAnalysisResponse> passageAnalyzer = null)
+            Func<string, bool, bool, SelectionAnalysisResponse> passageAnalyzer = null,
+            TermPersonalizer personalizer = null)
         {
             services = service;
+            personalPreferences = personalizer ?? (service == null ? null : service.TermPreferences);
+            InitializePersonalization();
             lookupTerm = termLookup ?? delegate(string term, string context, string detail) {
                 services.EnsureRunning();
                 return services.Lookup(term, context, false, null, detail);
@@ -273,7 +280,7 @@ namespace SemanticOverlay.NativeHost
                 HideNearbySelectionAction();
                 if (String.IsNullOrWhiteSpace(selected) ||
                     !String.Equals(selected, GetSelectedLookupTerm(), StringComparison.Ordinal)) return;
-                await ShowTerm(new SelectionTerm { text = selected });
+                await ShowSelectedTerm(new SelectionTerm { text = selected });
             };
             expandTerm.Click += async delegate { await ToggleTermDetails(); };
             sentence.KeyDown += async delegate(object sender, KeyEventArgs args) {
@@ -285,7 +292,9 @@ namespace SemanticOverlay.NativeHost
             source.TextChanged += delegate
             {
                 if (settingText) return;
+                skippedPreferenceTerms.Clear();
                 if (Operation != null) Operation.Complete("edited", textSource);
+                if(termQuery!=null)termQuery.Retire("edited");
                 generation++;
                 termGeneration++;
                 readWordAnswers.Clear();
@@ -310,6 +319,7 @@ namespace SemanticOverlay.NativeHost
             };
             FormClosed += delegate {
                 if (Operation != null) Operation.Complete("cancelled", textSource);
+                if(termQuery!=null)termQuery.Retire();
                 generation++; termGeneration++; termLinkFont.Dispose();
             };
         }
@@ -323,6 +333,9 @@ namespace SemanticOverlay.NativeHost
         internal void OpenText(string text, bool exactSelection, string textSource,
             string originatingApp, bool autoAnalyze)
         {
+            skippedPreferenceTerms.Clear();
+            if(termQuery!=null)termQuery.Retire();
+            termQuery=null;
             sourceApp = originatingApp ?? "other";
             int opened = ++openRevision;
             this.textSource = textSource ?? (exactSelection ? "accessibility" : "ocr");
@@ -395,7 +408,7 @@ namespace SemanticOverlay.NativeHost
             if (autoAnalyze)
             {
                 SetSourceEditorVisible(false);
-                sourceNotice.Text = exactSelection
+                sourceNotice.Text = textSource == "desktop" ? "正在解释已确认的屏幕文字。" : exactSelection
                     ? "已读取这条消息的完整文字，只会发送这一条。"
                     : "已定位并识别整个消息气泡，正在解释；如有错误可直接修改。";
                 analyze.Text = "重新解释";
@@ -571,6 +584,10 @@ namespace SemanticOverlay.NativeHost
 
         private void RenderTerms(List<SelectionTerm> items)
         {
+            preferenceCandidates = items == null ? new List<SelectionTerm>() : items.ToList();
+            if (personalPreferences != null)
+                items = personalPreferences.Select(passageText, preferenceCandidates, skippedPreferenceTerms,
+                    services == null ? null : (Func<string, bool>)services.IsIgnoredTerm);
             // 术语渲染是内容变化点：先按当前原句内容重排行高（正文随内容增长），
             // 保证着色过程的选择操作不会把可视区滚出首行。
             UpdateCardLayout();
@@ -616,7 +633,7 @@ namespace SemanticOverlay.NativeHost
                     int end = found + item.text.Length;
                     bool overlaps = linkedRanges.Any(range =>
                         found < range.Item2 && end > range.Item1);
-                    if (!overlaps)
+                    if (!overlaps && TermPersonalizer.ValidSpan(displayed, found, item.text))
                     {
                         sentence.Select(found, item.text.Length);
                         sentence.SelectionColor = Color.FromArgb(20, 92, 190);
@@ -749,7 +766,7 @@ namespace SemanticOverlay.NativeHost
                 termBody.Text = "请只选取要解释的词语，最多 200 个字符。";
                 return;
             }
-            await ShowTerm(new SelectionTerm { text = selected });
+            await ShowSelectedTerm(new SelectionTerm { text = selected });
         }
 
         private void RenderTasks(List<AnalysisEntity> items, string actionStatus)
@@ -803,27 +820,65 @@ namespace SemanticOverlay.NativeHost
             SetTaskSectionVisible(true);
         }
 
-        private async Task ShowTerm(SelectionTerm item)
+        private Task ShowSelectedTerm(SelectionTerm item)
+        { return ShowTermForIntent(item,"selected_word",false); }
+
+        private Task ShowTerm(SelectionTerm item)
+        { return ShowTermForIntent(item,"linked_term",false); }
+
+        private void CompleteTermQuery(LookupResponse result, bool demandSignalAllowed = true)
         {
+            if(termQuery!=null)termQuery.Complete(termAttempt,
+                TermQueryOperation.Reliable(result)?"success":"failed",
+                result==null?"none":result.lookup_mode,result!=null && result.cached,
+                demandSignalAllowed);
+            if (demandSignalAllowed && TermQueryOperation.Reliable(result))
+                RecordPreferenceDemand(result.explanation);
+        }
+
+        private async Task ShowTermForIntent(SelectionTerm item,string entry,bool retry)
+        {
+            if (!retry) { preferenceUndoToken = null; preferenceExplanationWrong = false; }
+            if(!retry || termQuery==null) {
+                if(termQuery!=null)termQuery.Retire();
+                bool verified=textSource=="accessibility" || textSource=="message_accessibility";
+                termQuery=services==null ? new TermQueryOperation(entry,verified,QueryEventObserver)
+                    : services.BeginTermQuery(item.text,entry,verified,QueryEventObserver);
+            }
+            termAttempt=termQuery.BeginAttempt();
             int request = ++termGeneration;
             ResetTermDetails();
             currentTermText = item.text;
+            currentPreferenceDefinition = PreferenceDefinition(item.text, item.explanation);
             ShowWordView();   // v2：同一浮框内切换到词语视图，不另开窗口
             termHeading.Text = "知识点 · " + item.text;
             string answerKey = passageText + "\0" + item.text;
             string savedAnswer;
-            if (String.IsNullOrWhiteSpace(item.explanation) && readWordAnswers.TryGetValue(answerKey, out savedAnswer))
+            if (readWordAnswers.TryGetValue(answerKey, out savedAnswer))
             {
                 briefTermExplanation = savedAnswer;
+                currentPreferenceDefinition = PreferenceDefinition(item.text, savedAnswer);
                 termBody.Text = savedAnswer;
+                CompleteTermQuery(new LookupResponse {lookup_mode="model",explanation=savedAnswer,cached=true}, false);
+                if (entry == "selected_word" && personalPreferences != null)
+                {
+                    string undo = personalPreferences.ExplicitRevisit(item.text, currentPreferenceDefinition);
+                    if (undo != null) preferenceUndoToken = undo;
+                }
                 expandTerm.Enabled = true;
+                RefreshPreferenceActions();
                 return;
             }
             if (!String.IsNullOrWhiteSpace(item.explanation))
             {
                 briefTermExplanation = item.explanation;
                 termBody.Text = briefTermExplanation;
+                if(termQuery!=null)termQuery.Complete(termAttempt,"success","inline",true);
+                RecordPreferenceDemand(briefTermExplanation);
+                if (readWordAnswers.Count >= 32) readWordAnswers.Clear();
+                readWordAnswers[answerKey] = briefTermExplanation;
                 expandTerm.Enabled = true;
+                RefreshPreferenceActions();
                 return;
             }
             termBody.Text = "正在解释这个术语…";
@@ -864,11 +919,11 @@ namespace SemanticOverlay.NativeHost
             {
                 if (IsDisposed || Disposing || request != termGeneration) return;
                 if (failure != null) throw failure;
+                CompleteTermQuery(response);
                 termBody.Text = response == null || String.IsNullOrWhiteSpace(response.explanation)
                     ? "暂时没有可靠解释。" : response.explanation;
                 briefTermExplanation = termBody.Text;
-                briefLookupFailed = response == null || String.IsNullOrWhiteSpace(response.explanation) ||
-                    response.lookup_mode == "local_fallback";
+                briefLookupFailed = !TermQueryOperation.Reliable(response);
                 expandTerm.Text = briefLookupFailed ? "重试解释" : "展开解释";
                 expandTerm.Enabled = briefLookupFailed || (response != null && response.lookup_mode == "model");
                 if (!briefLookupFailed && response.lookup_mode == "model")
@@ -881,6 +936,7 @@ namespace SemanticOverlay.NativeHost
             {
                 if (!IsDisposed && request == termGeneration)
                 {
+                    CompleteTermQuery(null);
                     termBody.Text = RequestFeedback.For(error);
                     briefLookupFailed = true;
                     expandTerm.Text = "重试解释";
@@ -888,6 +944,7 @@ namespace SemanticOverlay.NativeHost
                 }
             }
             finally { progress.Dispose(); }
+            RefreshPreferenceActions();
         }
 
         private void ResetTermDetails()
@@ -967,7 +1024,7 @@ namespace SemanticOverlay.NativeHost
             if (String.IsNullOrWhiteSpace(currentTermText) || !expandTerm.Enabled) return;
             if (briefLookupFailed)
             {
-                await ShowTerm(new SelectionTerm { text = currentTermText });
+                await ShowTermForIntent(new SelectionTerm { text = currentTermText },"linked_term",true);
                 return;
             }
             if (termDetailsExpanded)
@@ -1060,7 +1117,7 @@ namespace SemanticOverlay.NativeHost
         }
     }
 
-    internal sealed class ManualLookupForm : Form
+    internal sealed partial class ManualLookupForm : Form
     {
         private readonly ServiceManager services;
         private readonly TextBox query = new TextBox { MaxLength = 200, Dock = DockStyle.Top };
@@ -1079,6 +1136,10 @@ namespace SemanticOverlay.NativeHost
         private string currentExplanation;
         private bool currentExplanationIsModel;
         private bool settingQuery;
+        private TermQueryOperation queryOperation;
+        private string queryOperationTerm;
+        private int queryAttempt;
+        internal Action<TermQueryEvent> QueryEventObserver;
         private readonly Func<string, bool, LookupResponse> lookupRequest;
         private string inputSource = "typed";
         private string initialQuery = String.Empty;
@@ -1089,21 +1150,24 @@ namespace SemanticOverlay.NativeHost
         // focused element in order to read the current selection.
         protected override bool ShowWithoutActivation { get { return true; } }
 
-        internal ManualLookupForm(ServiceManager service, Func<string, bool, LookupResponse> requestLookup = null)
+        internal ManualLookupForm(ServiceManager service, Func<string, bool, LookupResponse> requestLookup = null,
+            TermPersonalizer personalizer = null)
         {
             services = service;
+            manualPreferences = personalizer ?? (service == null ? null : service.TermPreferences);
             lookupRequest = requestLookup;
             Text = "AI 查词"; Size = new Size(460, 350); MinimumSize = Size;
             StartPosition = FormStartPosition.CenterScreen; TopMost = true;
             FlowLayoutPanel actions = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 40,
                 FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 4, 6, 0) };
             actions.Controls.Add(retry); actions.Controls.Add(lookup); actions.Controls.Add(paste);
+            InitializeManualPreferences(actions);
             Controls.Add(body); Controls.Add(related); Controls.Add(feedback); Controls.Add(actions);
             Controls.Add(query); Controls.Add(notice);
             AcceptButton = lookup;
             query.TextChanged += delegate {
                 if (settingQuery) return;
-                generation++;
+                if(queryOperation!=null)queryOperation.Retire(); generation++;
                 currentExplanation = null;
                 currentExplanationIsModel = false;
                 body.Clear();
@@ -1114,7 +1178,7 @@ namespace SemanticOverlay.NativeHost
                 retry.Enabled = lookup.Enabled;
                 notice.Text = lookup.Enabled ? "文字已修改，点击解释后查询。" : "请输入 1–200 个字符。";
             };
-            FormClosed += delegate { generation++; };
+            FormClosed += delegate { if(queryOperation!=null)queryOperation.Retire(); generation++; };
             lookup.Click += async delegate { await RunLookup(false); };
             retry.Click += async delegate { await RunLookup(true); };
             paste.Click += async delegate
@@ -1147,9 +1211,11 @@ namespace SemanticOverlay.NativeHost
             {
                 string value = args.Link.LinkData as string;
                 if (String.IsNullOrWhiteSpace(value)) return;
-                services.RecordFeedbackMetric("active_lookup", sourceApp, value);
-                if (value == "useful") services.NoteTermClicked(query.Text);
-                else if (value == "unnecessary_highlight") services.IgnoreTerm(query.Text);
+                if (services != null) services.RecordFeedbackMetric("active_lookup", sourceApp, value);
+                if (value == "useful" && services != null) services.NoteTermClicked(query.Text);
+                else if (value == "unnecessary_highlight" && services != null && (manualPreferences == null || !manualPreferences.Enabled)) services.IgnoreTerm(query.Text);
+                if (value == "wrong_explanation" && manualPreferences != null)
+                    manualUndo = manualPreferences.ReportWrong(queryOperation == null ? null : queryOperation.Id);
                 feedback.Text = "已记录，谢谢";
                 feedback.Links.Clear();
             };
@@ -1158,7 +1224,15 @@ namespace SemanticOverlay.NativeHost
         private async Task RunLookup(bool refresh)
         {
             string term = query.Text.Trim();
-            if (term.Length == 0 || term.Length > 200) { notice.Text = "请输入 1–200 个字符。"; return; }
+            if(!refresh || queryOperation==null || queryOperationTerm!=term) {
+                if(queryOperation!=null)queryOperation.Retire();
+                queryOperationTerm=term;
+                bool verified=inputSource=="accessibility" || inputSource=="typed" || inputSource=="clipboard";
+                queryOperation=services==null ? new TermQueryOperation("active_lookup",verified,QueryEventObserver)
+                    : services.BeginTermQuery(term,"active_lookup",verified,QueryEventObserver);
+            }
+            queryAttempt=queryOperation.BeginAttempt();
+            if (term.Length == 0 || term.Length > 200) { queryOperation.Complete(queryAttempt,"invalid_input","none",false); notice.Text = "请输入 1–200 个字符。"; return; }
             int request = ++generation;
             Stopwatch watch = Stopwatch.StartNew();
             string retainedExplanation = refresh && currentExplanationIsModel ? currentExplanation : null;
@@ -1173,10 +1247,11 @@ namespace SemanticOverlay.NativeHost
             RequestProgress progress = new RequestProgress(this, delegate { return request == generation; },
                 delegate(string message) { notice.Text = message; }, "正在查询这个词语");
             if (services != null) services.Log("Manual lookup submitted (" + term.Length + " chars)");
+            LookupResponse response = null;
+            Exception failure = null;
+            string previous = refresh ? currentExplanation : null;
             try
             {
-                string previous = refresh ? currentExplanation : null;
-                LookupResponse response;
                 response = await Task.Factory.StartNew(delegate {
                     if (lookupRequest != null) return lookupRequest(term, refresh);
                     LookupResponse local;
@@ -1184,7 +1259,26 @@ namespace SemanticOverlay.NativeHost
                     services.EnsureRunning();
                     return services.Lookup(term, String.Empty, refresh, previous, "brief");
                 });
-                if (IsDisposed || request != generation) return;
+            }
+            catch (Exception error) { failure = error; }
+            if (IsDisposed || Disposing || request != generation) { progress.Dispose(); return; }
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action(delegate {
+                    ApplyManualLookupOutcome(request, term, response, failure, retainedExplanation, watch, progress);
+                }));
+                return;
+            }
+            ApplyManualLookupOutcome(request, term, response, failure, retainedExplanation, watch, progress);
+        }
+
+        private void ApplyManualLookupOutcome(int request, string term, LookupResponse response,
+            Exception failure, string retainedExplanation, Stopwatch watch, RequestProgress progress)
+        {
+            try
+            {
+                if (IsDisposed || Disposing || request != generation) return;
+                if (failure != null) throw failure;
                 watch.Stop();
                 if (!String.IsNullOrWhiteSpace(retainedExplanation) &&
                     (response == null || String.IsNullOrWhiteSpace(response.explanation) ||
@@ -1217,20 +1311,29 @@ namespace SemanticOverlay.NativeHost
                 feedback.Visible = response != null && !String.IsNullOrWhiteSpace(currentExplanation);
                 string resolvedTerm = String.IsNullOrWhiteSpace(canonical) ? term : canonical;
                 ShowRelatedTerms(response == null ? null : response.entities, resolvedTerm);
-                if (services != null) services.NoteTermClicked(resolvedTerm);
+                queryOperation.Complete(queryAttempt,TermQueryOperation.Reliable(response)?"success":"failed",
+                    response==null?"none":response.lookup_mode,response!=null && response.cached);
+                if (manualPreferences != null && TermQueryOperation.Reliable(response))
+                {
+                    string learnedUndo = manualPreferences.NoteQuery(resolvedTerm, response.explanation, queryOperation.Id,
+                        queryOperation.EvidenceSignaled, true);
+                    string released = manualPreferences.ExplicitRevisit(resolvedTerm, response.explanation);
+                    if (released != null || learnedUndo != null) manualUndo = released ?? learnedUndo;
+                }
                 if (services != null) services.Log("Manual lookup completed: " + (response == null ? "empty" : response.lookup_mode));
                 if (services != null) services.RecordLookupMetric("active_lookup", sourceApp, inputSource,
                     response == null ? "empty" : response.lookup_mode,
                     watch.ElapsedMilliseconds,
                     initialQuery.Length > 0 && !String.Equals(initialQuery, term, StringComparison.Ordinal),
                     response != null && response.cached,
-                    response != null && !String.IsNullOrWhiteSpace(response.explanation));
+                    TermQueryOperation.Reliable(response));
             }
             catch (Exception error)
             {
                 if (services != null) services.Log("Manual lookup failed: " + error.GetType().Name);
                 if (!IsDisposed && request == generation)
                 {
+                    queryOperation.Complete(queryAttempt,"failed","none",false);
                     body.Text = String.IsNullOrWhiteSpace(retainedExplanation) ? RequestFeedback.For(error) : retainedExplanation;
                     notice.Text = String.IsNullOrWhiteSpace(retainedExplanation) ? "查询失败" : "重试失败 · 已保留上次释义";
                     retry.Visible = true;
@@ -1365,7 +1468,7 @@ namespace SemanticOverlay.NativeHost
             string originatingApp = "other")
         {
             sourceApp = originatingApp ?? "other";
-            generation++;
+            if(queryOperation!=null)queryOperation.Retire(); generation++;
             SetQueryText(text ?? String.Empty);
             if (query.Text.Length > 200)
             {
@@ -1395,7 +1498,7 @@ namespace SemanticOverlay.NativeHost
             return ReadSelection(200, false);
         }
 
-        internal static string ReadSelection(int maxLength, bool retainOversizeMarker)
+        internal static string ReadSelection(int maxLength, bool retainOversizeMarker, bool raw = false)
         {
             try
             {
@@ -1415,6 +1518,7 @@ namespace SemanticOverlay.NativeHost
                 object range = ranges.GetValue(0);
                 string text = (string)range.GetType().GetMethod("GetText").Invoke(
                     range, new object[] { Math.Max(2, maxLength + 1) });
+                if (raw) return text ?? String.Empty;
                 string value = (text ?? String.Empty).Trim();
                 if (value.Length <= maxLength) return value;
                 return retainOversizeMarker ? value : String.Empty;

@@ -5,6 +5,8 @@ using System.Text;
 using System.Web.Script.Serialization;
 using System.Diagnostics;
 using System.Threading;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace SemanticOverlay.NativeHost
 {
@@ -32,9 +34,74 @@ namespace SemanticOverlay.NativeHost
         private readonly JavaScriptSerializer serializer = new JavaScriptSerializer();
         private readonly string path;
         private readonly string sessionId = Guid.NewGuid().ToString("N");
+        private readonly Queue<string> recentTermQueries = new Queue<string>();
         internal int FailedWrites;
 
         internal string Path { get { return path; } }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern uint GetFinalPathNameByHandle(
+            SafeFileHandle handle, StringBuilder buffer, uint size, uint flags);
+
+        // Resolve the opened handle, not the path string: packaged callers may
+        // see an MSIX copy for the same nominal user-data path. Read metadata and
+        // bounded anonymous identifiers only, without creating or repairing files.
+        internal string GetStorageReceipt()
+        {
+            var fields = new Dictionary<string, object> {
+                { "configured_path", path }, { "state", "unavailable" }
+            };
+            try
+            {
+                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete))
+                {
+                    var resolved = new StringBuilder(32768);
+                    uint size = GetFinalPathNameByHandle(stream.SafeFileHandle, resolved,
+                        (uint)resolved.Capacity, 0);
+                    if (size > 0 && size < resolved.Capacity)
+                        fields["resolved_path"] = resolved.ToString();
+                    else fields["resolve_error"] = Marshal.GetLastWin32Error();
+                    fields["state"] = "readable";
+                    long length = stream.Length;
+                    fields["bytes"] = length;
+                    long offset = Math.Max(0, length - 8192);
+                    stream.Seek(offset, SeekOrigin.Begin);
+                    char[] buffer = new char[8192];
+                    int count;
+                    using (var reader = new StreamReader(stream, Encoding.UTF8))
+                        count = reader.ReadBlock(buffer, 0, buffer.Length);
+                    string[] lines = new string(buffer, 0, count).Split('\n');
+                    var parser = new JavaScriptSerializer { MaxJsonLength = 8192 };
+                    for (int index = lines.Length - 1; index >= (offset == 0 ? 0 : 1); index--)
+                    {
+                        try
+                        {
+                            var item = parser.Deserialize<Dictionary<string, object>>(lines[index]);
+                            object name, id;
+                            Guid parsed;
+                            if (item != null && item.TryGetValue("event_name", out name) &&
+                                name as string == "term_query_completed" &&
+                                item.TryGetValue("operation_id", out id) &&
+                                Guid.TryParseExact(id as string, "N", out parsed))
+                            {
+                                fields["last_term_operation_id"] = parsed.ToString("N");
+                                break;
+                            }
+                        }
+                        catch (ArgumentException) { }
+                        catch (InvalidOperationException) { }
+                    }
+                }
+            }
+            catch (FileNotFoundException) { fields["state"] = "missing"; }
+            catch (DirectoryNotFoundException) { fields["state"] = "missing"; }
+            catch (Exception error) {
+                fields["state"] = "unavailable";
+                fields["error_type"] = error.GetType().Name;
+            }
+            return new JavaScriptSerializer().Serialize(fields);
+        }
 
         internal UsageMetricsStore(string overridePath = null)
         {
@@ -42,6 +109,37 @@ namespace SemanticOverlay.NativeHost
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "RealtimeDictionary",
                 "usage-events.jsonl");
+        }
+
+        internal void RecordTermQuery(TermQueryEvent item)
+        {
+            string ignored;
+            RecordTermQuery(item, out ignored);
+        }
+
+        internal bool RecordTermQuery(TermQueryEvent item, out string serialized)
+        {
+            var fields=BaseEvent("term_query_completed");
+            fields["operation_id"]=item.OperationId;
+            fields["entry"]=Category(item.Source,"selected_word","linked_term","active_lookup","auto_highlight");
+            fields["outcome"]=Category(item.Outcome,"success","failed","cancelled","edited","invalid_input");
+            fields["lookup_mode"]=SafeMode(item.Mode);
+            fields["attempt"]=Math.Min(100,item.Attempt);
+            fields["evidence_eligible"]=item.EvidenceEligible;
+            fields["cache_hit"]=item.CacheHit;
+            fields["policy_version"]="p0-events-v1";
+            lock (gate)
+            {
+                serialized = serializer.Serialize(fields);
+                recentTermQueries.Enqueue(serialized);
+                while (recentTermQueries.Count > 256) recentTermQueries.Dequeue();
+            }
+            return Append(fields);
+        }
+
+        internal string[] RecentTermQueryEvents()
+        {
+            lock (gate) { return recentTermQueries.ToArray(); }
         }
 
         internal void RecordLookup(
@@ -161,7 +259,7 @@ namespace SemanticOverlay.NativeHost
             return value;
         }
 
-        private void Append(Dictionary<string, object> fields)
+        private bool Append(Dictionary<string, object> fields)
         {
             try
             {
@@ -169,8 +267,9 @@ namespace SemanticOverlay.NativeHost
                 {
                     BoundedJournal.Append(path, serializer.Serialize(fields), MaximumBytes);
                 }
+                return true;
             }
-            catch { Interlocked.Increment(ref FailedWrites); }
+            catch { Interlocked.Increment(ref FailedWrites); return false; }
         }
     }
 }

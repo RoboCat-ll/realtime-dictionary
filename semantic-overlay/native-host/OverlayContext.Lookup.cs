@@ -20,6 +20,9 @@ namespace SemanticOverlay.NativeHost
 {
     internal sealed partial class OverlayContext : ApplicationContext
     {
+        private TermQueryOperation highlightQuery;
+        private int highlightAttempt;
+
         private void BeginAssistantItemAction(HighlightItem item, Rectangle anchor)
         {
             if (!active || item == null)
@@ -51,7 +54,6 @@ namespace SemanticOverlay.NativeHost
                 services.Log("Reminder confirmation opened");
                 return;
             }
-            services.NoteTermClicked(item.term);
             BeginLookup(source, item.term, item.context);
         }
 
@@ -127,6 +129,11 @@ namespace SemanticOverlay.NativeHost
             bool refresh = false,
             string previousExplanation = null)
         {
+            if(!refresh || highlightQuery==null) {
+                if(highlightQuery!=null)highlightQuery.Retire();
+                highlightQuery=services.BeginTermQuery(term,"auto_highlight",false);
+            }
+            highlightAttempt=highlightQuery.BeginAttempt();
             selectedHighlight = source;
             Stopwatch lookupWatch = Stopwatch.StartNew();
             int generation = ++lookupGeneration;
@@ -224,6 +231,9 @@ namespace SemanticOverlay.NativeHost
         {
             if (generation != lookupGeneration || selectedHighlight != source || !active)
                 return;
+            if(highlightQuery!=null)highlightQuery.Complete(highlightAttempt,
+                TermQueryOperation.Reliable(response)?"success":"failed",
+                response==null?"none":response.lookup_mode,cacheHit);
             if (refresh && currentLookup != null &&
                 (response == null || !string.IsNullOrEmpty(response.error) ||
                  string.IsNullOrWhiteSpace(response.explanation)))
@@ -322,6 +332,7 @@ namespace SemanticOverlay.NativeHost
 
         private void HideDefinition()
         {
+            if(highlightQuery!=null)highlightQuery.Retire();
             if (selectedHighlight == null && !definitionWindow.Visible)
                 return;
             lookupGeneration++;

@@ -30,9 +30,9 @@ namespace SemanticOverlay.NativeHost
                 Bottom = window.Top + (int)Math.Round(region.Bottom * window.Height)
             };
         }
-        public ScanRegionForm(Bitmap screenshot)
+        public ScanRegionForm(Bitmap screenshot, bool desktop = false)
         {
-            Text = "框选聊天内容 · 鼠标拖动选区";
+            Text = desktop ? "框选屏幕文字 · 拖动选择要读的区域" : "框选聊天内容 · 鼠标拖动选区";
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
@@ -50,6 +50,12 @@ namespace SemanticOverlay.NativeHost
                 Location = new Point(width - 190, height + 44), Size = new Size(90, 30) };
             var cancel = new Button { Text = "取消", DialogResult = DialogResult.Cancel,
                 Location = new Point(width - 94, height + 44), Size = new Size(86, 30) };
+            if (desktop) {
+                notice.Text = "拖动框选文字，点击「使用选区」在本机识别。按 Esc 取消。";
+                TopMost = true;
+                StartPosition = FormStartPosition.Manual;
+                Location = new Point(area.Left + (area.Width - Width)/2, area.Top + (area.Height - Height)/2);
+            }
             Controls.Add(picture); Controls.Add(notice); Controls.Add(confirm); Controls.Add(cancel);
             CancelButton = cancel;
             bool dragging = false;
@@ -70,7 +76,8 @@ namespace SemanticOverlay.NativeHost
             picture.MouseUp += delegate {
                 if (!dragging) return;
                 dragging = false; picture.Capture = false;
-                confirm.Enabled = selection.Width / scale >= 100 && selection.Height / scale >= 50;
+                confirm.Enabled = desktop ? selection.Width >= 4 && selection.Height >= 3 :
+                    selection.Width / scale >= 100 && selection.Height / scale >= 50;
             };
             picture.Paint += delegate(object sender, PaintEventArgs e) {
                 if (selection.Width < 1 || selection.Height < 1) return;

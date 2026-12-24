@@ -2,6 +2,7 @@
 
 $hostDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $outputDir = Join-Path $hostDir "bin"
+if ($args -contains "-StageSelection") { $outputDir = Join-Path $hostDir "bin-selection-check" }
 $compiler = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $naudio = Join-Path (Split-Path -Parent $hostDir) "vendor\NAudio\NAudio.dll"
 
@@ -218,3 +219,15 @@ foreach ($auditDiagnostic in @("AuditStorageTest", "AuditCaptionHistoryTest", "F
     if ($LASTEXITCODE -ne 0) { throw "$auditDiagnostic compilation failed." }
 }
 Write-Host "Built $outputDir\SemanticOverlay.exe"
+
+
+foreach($eventDiagnostic in @("TermQueryEventTest", "FirstSelectionClickTest", "PersonalizationTest")) {
+    & $compiler /nologo /target:exe /platform:x64 /optimize+ `
+        /main:"SemanticOverlay.NativeHost.$eventDiagnostic" `
+        /out:"$outputDir\$eventDiagnostic.exe" `
+        /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll `
+        /reference:System.Windows.Forms.dll /reference:System.Web.Extensions.dll `
+        /reference:System.Security.dll /reference:"$naudio" `
+        @nativeSources "$hostDir\diagnostics\$eventDiagnostic.cs"
+    if($LASTEXITCODE -ne 0) { throw "$eventDiagnostic compilation failed." }
+}

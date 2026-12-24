@@ -379,7 +379,7 @@ namespace SemanticOverlay.NativeHost
             selectionAnalysis.Operation = operation;
             selectionAnalysis.SetAnchor(anchor, target);
             selectionAnalysis.OpenText(text, exactSelection, textSource,
-                ClassifyChatApp(selectionTarget), autoAnalyze);
+                ClassifyChatApp(target), autoAnalyze);
         }
 
     }

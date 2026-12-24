@@ -25,8 +25,12 @@ namespace SemanticOverlay.NativeHost
             ContextMenuStrip menu = new ContextMenuStrip { ShowItemToolTips = true };
             ToolStripMenuItem settingsMenu = new ToolStripMenuItem("设置");
             ToolStripMenuItem familiarityMenu = new ToolStripMenuItem("词语熟悉度");
+            settingsMenu.DropDownItems.Add("词语偏好（默认关闭）…", null, delegate {
+                new TermPreferenceForm(services.TermPreferences, services.SetTermPreferenceMode).Show();
+            });
             trayStatusItem.Enabled = false;
             menu.Items.Add(trayStatusItem);
+            menu.Items.Add("屏幕框选翻译 / 解释（选字 Ctrl+Alt+T）", null, delegate { OpenDesktopReader(true); });
             trayUsageItem.Enabled = false;
             settingsMenu.DropDownItems.Add(trayUsageItem);
             menu.Items.Add(new ToolStripSeparator());

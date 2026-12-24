@@ -515,7 +515,9 @@ namespace SemanticOverlay.NativeHost
             wordBack.LinkClicked += delegate { ShowSentenceView(); };
             Panel backRow = new Panel { Dock = DockStyle.Fill };
             backRow.Controls.Add(wordBack);
+            AddPreferenceButton(backRow);
             wordLayout.Controls.Add(backRow, 0, 0);
+            AddPreferenceNotice();
             wordView.Controls.Add(wordLayout);
             Controls.Add(wordView);
         }
@@ -535,6 +537,7 @@ namespace SemanticOverlay.NativeHost
                 UpdateReadingHeading();
             }
             UpdateCardLayout();
+            RefreshPreferenceActions();
         }
 
         private void ShowSentenceView()
@@ -547,6 +550,7 @@ namespace SemanticOverlay.NativeHost
             termBody.Visible = false;
             wordView.Visible = false;
             layout.Visible = true;
+            RefreshPersonalizedTerms();
             UpdateReadingHeading();
             UpdateCardLayout();
         }
@@ -555,15 +559,16 @@ namespace SemanticOverlay.NativeHost
         {
             if (wordLayout == null) return;
             int cap = ScaledCap(termDetailsExpanded ? 384 : 176);
+            int feedbackHeight = personalPreferences == null ? 0 : 42;
             if (userSized)
                 cap = Math.Max(ScaledCap(100), ClientSize.Height - floatGrip.Height -
-                    wordView.Padding.Vertical - wordLayout.Padding.Vertical - 30 - 30 - 4);
+                    wordView.Padding.Vertical - wordLayout.Padding.Vertical - 30 - 30 - feedbackHeight - 4);
             bool overflow;
             wordLayout.RowStyles[2].Height = MeasureGrow(
                 termBody, termBody.Text, termBody.Font, ScaledCap(100), cap, out overflow);
             SetScrollOnDemand(termBody, overflow);
             int required = floatGrip.Height + wordView.Padding.Vertical + 30 + 30 +
-                (int)wordLayout.RowStyles[2].Height + wordLayout.Padding.Vertical + 4;
+                (int)wordLayout.RowStyles[2].Height + wordLayout.Padding.Vertical + feedbackHeight + 4;
             Rectangle area = Screen.FromControl(this).WorkingArea;
             if (!userSized)
                 Height = Math.Min(area.Height - 8, Math.Max(ScaledCap(220), required));
